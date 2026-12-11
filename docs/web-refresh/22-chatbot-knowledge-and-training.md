@@ -82,3 +82,37 @@ The [curated source pack](evidence/task22/sources.json), [26 native event facts]
 Actual [Playground transcripts](evidence/task22/baseline-transcripts.json) retain the old bot's answers, links and verdicts. Reset test was used between independent prompts. The handoff case is deliberately unexecuted because observed online/offline rules transfer to agents and suppression of human notifications in that case was not established. No visitor widget, email, form or real human route was exercised. A failed baseline is evidence of the requested repair, not final acceptance. No Add answer/Create answer or shared-source save was used.
 
 The original implementation/acceptance checkboxes remain open where training, refresh proof, verified routing or isolated staging behavior is required. [Task23's subsequent channel inspection](evidence/task23/provider-observations.json) found Read more On, Lyro responds Always and follow-up On after 1 minute; auto-sync is still unverified. No settings changed. Task23 prepared the scoped handoff package, while isolation, owner approval and receipt remain pending; R08 remains blocked. Task37 must rerun all cases after isolated training. The local verifier covers chronology boundaries, exclusions, aliases, Horizon behavior and complete transcript status coverage; it does not convert provider failures to passes.
+
+## Tidio website rescrape guide
+
+Use this when a public IPMI page changes or when Lyro cites an old page. In Tidio, select the `https://www.ipmievents.com` project.
+
+### Refresh a source manually
+
+1. Go to **Lyro AI Agent > Knowledge > Data sources**. Find the exact website URL to refresh. For upcoming Institutes, use the public [Upcoming Institutes page](https://www.ipmievents.com/institutes). For general attire guidance, use the public [FAQ](https://www.ipmievents.com/faq) and verify the guidance on that page first.
+2. Open the source folder and check its existing question-and-answer pairs. Preserve any manually edited answers before refreshing. Tidio rebuilds the website answers during re-sync and replaces those edits.
+3. Go back to the source list. Open **Actions > Re-sync** for that URL. Wait for scanning to finish, then confirm **Last updated** has advanced. Open the folder and check that the new answers agree with the page.
+4. Open **Lyro AI Agent > Playground > Live chat**. Start a fresh test for each question. Try “What are the next two IPMI Institutes?” and “What should I wear to an IPMI Institute?” Check the dates and open the cited sources. Record the test date, source URL, answer and outcome.
+5. If Lyro still recommends a past Institute, check which source it used. A re-sync refreshes a URL as it exists today. A past event page can still describe a past event after a successful refresh.
+
+[Tidio's website source and re-sync guide](https://help.tidio.com/articles/lyro-data-sources/) · [Tidio's Lyro testing guide](https://help.tidio.com/articles/test-lyro/)
+
+### Sunday-night refresh
+
+The IPMI workspace was on Tidio Free when checked on December 3, 2026. It has manual re-sync. Tidio's weekly website auto-sync requires custom Plus or Premium.
+
+If IPMI enables an eligible plan, go to **Lyro AI Agent > Configure > General > Auto-sync websites** and review which sources should be included. Confirm the next run in the account's timezone before treating it as a Sunday-night schedule. Tidio says a manual re-sync resets the weekly date, so check the next run again after any off-cycle refresh. Confirm the first Sunday run completed by checking the sources' timestamps on Monday and repeating the two Playground checks above.
+
+[Tidio's weekly auto-sync documentation](https://help.tidio.com/articles/lyro-main/)
+
+### December 3 retest
+
+Eight current IPMI website sources were refreshed, including Upcoming Institutes and the FAQ. The seven 2026 event-page sources and LinkedIn were left available as separate historical sources.
+
+| Test                                          | Playground result                                                                                                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next two upcoming Institutes                  | Returned EHS Management Institute for January 24–26, 2027 and HR Management Institute for February 21–23, 2027 with their event links. The review panel showed the refreshed Upcoming Institutes source. |
+| March 2026 Healthcare HR Management Institute | Correctly treated it as a past event and linked the March 21–23, 2027 Institute.                                                                                                                         |
+| Dress code                                    | Answered business casual and linked the live FAQ. The reply also said it lacked a direct link, which made the citation confusing. Include this wording in Sarah and IPMI's retest.                       |
+
+Sarah Leung and IPMI are due to retest the refreshed chatbot and curate responses that cite the wrong source. Production rollout is pending Naz's final approval. [December 3 meeting notes](https://docs.google.com/document/d/1qfO8tDHQAiYYpqyy8b6Sc9-0u6PbSORi3RjZ4IEFa10/edit?tab=t.xul5szkaxiod)

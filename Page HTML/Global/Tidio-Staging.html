@@ -1,0 +1,13 @@
+<!-- IPMI staging chatbot review -->
+<script>
+  (() => {
+    if (location.hostname !== "ipmi.webflow.io") return;
+    if (window.tidioChatApi || document.getElementById("tidio-chat")) return;
+    if (Array.from(document.scripts).some(script => script.src.startsWith("https://code.tidio.co/"))) return;
+
+    const script = document.createElement("script");
+    script.src = "https://code.tidio.co/gzt0sc2vqea7hesgtoe4ga0or8kdk8lr.js";
+    script.async = true;
+    document.body.append(script);
+  })();
+</script>

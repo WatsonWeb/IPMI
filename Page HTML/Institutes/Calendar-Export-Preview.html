@@ -1,0 +1,107 @@
+<!-- Paste after the overlap preview in the Upcoming Institutes page footer. -->
+<style>
+  [data-ipmi-calendar-details] .ipmi-calendar-export {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    margin: 0.65rem 0 0.25rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid #006c98;
+    border-radius: 0.35rem;
+    color: #005476;
+    background: #fff;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  [data-ipmi-overlap-preview] .ipmi-calendar-export {
+    margin: 0 0.85rem 0.75rem;
+  }
+  [data-ipmi-calendar-details] .ipmi-calendar-export:hover {
+    background: #e4f4fa;
+  }
+  [data-ipmi-calendar-details] .ipmi-calendar-export:focus-visible {
+    outline: 2px solid #005476;
+    outline-offset: 2px;
+  }
+</style>
+<script>
+(() => {
+  if (location.hostname !== 'ipmi.webflow.io' || location.pathname !== '/institutes') return;
+
+  function init() {
+    const details = document.querySelector('[data-ipmi-calendar-details]');
+    const source = document.getElementById('ipmi-calendar-data');
+    if (!details || !source) return;
+    const overlap = new URLSearchParams(location.search).get('calendar-preview') === 'overlaps';
+    const events = Array.from(source.querySelectorAll('[data-ipmi-calendar-event]'), item => item.dataset);
+    const format = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
+    const clean = value => (value || '').trim().replace(/\s+/g, ' ');
+    const validDate = date => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+      const time = Date.parse(date + 'T12:00:00Z');
+      return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date;
+    };
+    const label = date => format.format(new Date(date + 'T12:00:00Z'));
+    const validEvents = events.filter(event => /^[a-z0-9-]+$/.test(event.slug || '') &&
+      clean(event.title) && clean(event.location) && validDate(event.start) && validDate(event.end) &&
+      event.start <= event.end && ['true', 'false'].includes(event.horizon) &&
+      events.filter(other => other.slug === event.slug).length === 1);
+    function identify(card) {
+      if (card.dataset.event) return validEvents.find(event => event.slug === card.dataset.event);
+      // The preview script wraps card contents in its detail link. Wait for it to
+      // finish before appending a sibling. Standard cards have no such decorator.
+      if (overlap) return;
+      const title = clean(card.querySelector(':scope > h4')?.textContent);
+      const paragraphs = card.querySelectorAll(':scope > p');
+      const range = clean(paragraphs[0]?.textContent);
+      const venue = clean(paragraphs[1]?.textContent);
+      const detail = card.querySelector(':scope > a[href]:not(.ipmi-calendar-export)');
+      // The pinned standard renderer has no slug on Horizon cards. Its title,
+      // displayed date range and venue come directly from the CMS event record.
+      const found = validEvents.filter(event => clean(event.title) === title &&
+        clean(event.location) === venue && range === label(event.start) + ' – ' + label(event.end) &&
+        (!detail || detail.getAttribute('href') === '/institutes/' + event.slug));
+      if (found.length === 1) return found[0];
+    }
+    let loading = false;
+    function update() {
+      const matches = Array.from(details.querySelectorAll('ul > li'))
+        .filter(card => !card.querySelector('.ipmi-calendar-export'))
+        .map(card => [card, identify(card)]).filter(([, event]) => event);
+      if (!matches.length) return;
+      if (!window.IPMIKBYG?.createICalendar) {
+        if (loading) return;
+        loading = true;
+        const library = document.createElement('script');
+        library.src = 'https://cdn.jsdelivr.net/gh/WatsonWeb/IPMI@04eca109c5b572080313622df04aeb57fc433bdc/dist/ipmi-kbyg.js';
+        library.onload = update;
+        library.onerror = () => { loading = false; library.remove(); };
+        document.head.append(library);
+        return;
+      }
+      for (const [card, event] of matches) {
+        // Only cards already validated by the public calendar can get a download.
+        // DATE values deliberately preserve the venue's dates across viewer time zones.
+        const ics = window.IPMIKBYG.createICalendar({
+          uid: 'institute-' + event.slug + '@ipmievents.com', title: event.title,
+          start: event.start, end: event.end, allDay: true, location: event.location
+        });
+        const link = document.createElement('a');
+        link.className = 'ipmi-calendar-export';
+        link.download = event.slug + '.ics';
+        const data = event.horizon === 'true' ? ics.replace('\r\nSTATUS:CONFIRMED\r\n', '\r\nSTATUS:TENTATIVE\r\n') : ics;
+        link.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(data);
+        link.textContent = 'Add to calendar';
+        link.setAttribute('aria-label', 'Add ' + event.title + ' to calendar');
+        link.title = 'Download an all-day calendar event (.ics)';
+        card.append(link);
+      }
+    }
+    new MutationObserver(update).observe(details, { childList: true, subtree: true });
+    update();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>

@@ -147,6 +147,22 @@
   color: #006c98;
   text-decoration: underline;
 }
+/* Keep the CMS title on this preview bar even when the embed selects its compact label. */
+[data-ipmi-overlap-preview]
+  .ipmi-calendar-event-bar[data-event="taeei-can-2027"]
+  .ipmi-calendar-event-name {
+  position: static;
+  visibility: visible;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-ipmi-overlap-preview]
+  .ipmi-calendar-event-bar[data-event="taeei-can-2027"]
+  .ipmi-calendar-event-abbreviation {
+  display: none;
+}
 @media (max-width: 390px) {
   [data-ipmi-calendar-dialog] {
     padding: 0.8rem;

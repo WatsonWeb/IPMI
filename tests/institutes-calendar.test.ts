@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, test } from "vite-plus/test";
 import {
   addDays,
@@ -17,6 +18,46 @@ const row = (slug: string, start: string, end: string, horizon = "false", title 
 beforeEach(() => {
   document.body.innerHTML = "";
   document.documentElement.style.overflow = "";
+});
+
+test("the Talent Acquisition Canada preview bar keeps the full title in compact layouts", () => {
+  const title = "Talent Acquisition & Employee Experience Institute Canada";
+  const style = document.createElement("style");
+  style.textContent = readFileSync("src/site/institutes-calendar.css", "utf8");
+  // These later rules are supplied by the overlap embed after the pinned calendar stylesheet.
+  style.textContent += `
+    [data-ipmi-overlap-preview] .ipmi-calendar-event-label > span { display: block; width: max-content; }
+    [data-ipmi-overlap-preview] [data-abbreviated] .ipmi-calendar-event-name { position: absolute; visibility: hidden; }
+    [data-ipmi-overlap-preview] [data-abbreviated] .ipmi-calendar-event-abbreviation { position: static; visibility: visible; }
+    [data-ipmi-overlap-preview] [data-icon-only] .ipmi-calendar-event-abbreviation { visibility: hidden; }
+  `;
+  document.body.append(style);
+  const preview = document.createElement("div");
+  preview.setAttribute("data-ipmi-overlap-preview", "");
+  document.body.append(preview);
+  const barMarkup = (slug: string, attrs: string) =>
+    `<button class="ipmi-calendar-event-bar" data-event="${slug}" aria-label="Show ${title} details"><span class="ipmi-calendar-event-label" ${attrs}><span class="ipmi-calendar-event-name">${title}</span><span class="ipmi-calendar-event-abbreviation">TAEEI</span></span></button>`;
+  for (const state of ["", "data-abbreviated", "data-abbreviated data-icon-only"]) {
+    preview.innerHTML = barMarkup("taeei-can-2027", state);
+    const bar = preview.querySelector("button")!;
+    const [name, abbreviation] = Array.from(bar.firstElementChild!.children);
+    const css = getComputedStyle(name!);
+    assert.equal(css.visibility, "visible");
+    assert.equal(css.width, "100%");
+    assert.equal(css.textOverflow, "ellipsis");
+    assert.equal(getComputedStyle(abbreviation!).display, "none");
+    assert.equal(name!.textContent, title);
+    assert.equal(bar.getAttribute("aria-label"), `Show ${title} details`);
+  }
+  preview.innerHTML = barMarkup("ehs-jan-2027", "data-abbreviated");
+  assert.equal(
+    getComputedStyle(preview.querySelector(".ipmi-calendar-event-name")!).visibility,
+    "hidden",
+  );
+  assert.equal(
+    getComputedStyle(preview.querySelector(".ipmi-calendar-event-abbreviation")!).display,
+    "block",
+  );
 });
 
 test("strict date validation rejects suffixes, incomplete and impossible dates", () => {
